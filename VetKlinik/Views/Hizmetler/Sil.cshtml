@@ -1,0 +1,9 @@
+@model Hizmet
+@{ ViewData["Title"] = "Hizmet Sil"; }
+<h1 class="h3">Hizmet Sil</h1>
+<div class="alert alert-warning"><strong>@Model.Ad</strong> (@Model.Klinik?.Ad) hizmetini silmek istediğinize emin misiniz?</div>
+<form asp-action="Sil" method="post">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Evet, sil</button>
+    <a asp-action="Index" class="btn btn-link">Vazgeç</a>
+</form>

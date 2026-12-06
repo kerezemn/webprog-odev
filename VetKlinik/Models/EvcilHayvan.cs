@@ -23,10 +23,12 @@ public class EvcilHayvan
     [Display(Name = "Irk")]
     public string? Irk { get; set; }
 
+    [Required(ErrorMessage = "Doğum tarihi zorunludur.")]
     [Display(Name = "Doğum Tarihi")]
     [DataType(DataType.Date)]
     public DateOnly DogumTarihi { get; set; }
 
+    [Required(ErrorMessage = "Kilo zorunludur.")]
     [Range(0.01, 1000, ErrorMessage = "Kilo 0.01 ile 1000 kg arasında olmalıdır.")]
     [Display(Name = "Kilo (kg)")]
     public double Kilo { get; set; }

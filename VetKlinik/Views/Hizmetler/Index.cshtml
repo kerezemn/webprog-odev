@@ -1,0 +1,32 @@
+@model List<Hizmet>
+@{ ViewData["Title"] = "Hizmetler"; }
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Hizmetler</h1>
+    <a asp-action="Ekle" class="btn btn-primary">+ Yeni Hizmet</a>
+</div>
+<form method="get" class="row g-2 mb-3">
+    <div class="col-auto">
+        <select name="klinikId" asp-items="ViewBag.Klinikler" class="form-select" onchange="this.form.submit()">
+            <option value="">Tüm klinikler</option>
+        </select>
+    </div>
+</form>
+<table class="table table-hover align-middle">
+    <thead><tr><th>Hizmet</th><th>Klinik</th><th>Süre</th><th class="text-end">Ücret</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var h in Model)
+    {
+        <tr>
+            <td><a asp-action="Detay" asp-route-id="@h.Id">@h.Ad</a></td>
+            <td>@h.Klinik?.Ad</td>
+            <td>@h.SureDakika dk</td>
+            <td class="text-end">@h.Ucret.ToString("N2") ₺</td>
+            <td class="text-end text-nowrap">
+                <a asp-action="Duzenle" asp-route-id="@h.Id" class="btn btn-sm btn-outline-secondary">Düzenle</a>
+                <a asp-action="Sil" asp-route-id="@h.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>

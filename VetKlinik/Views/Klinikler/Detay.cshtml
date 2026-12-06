@@ -1,0 +1,29 @@
+@model Klinik
+@{ ViewData["Title"] = Model.Ad; }
+<h1 class="h3">@Model.Ad</h1>
+<p class="text-muted">@Model.Adres, @Model.Telefon, @Model.AcilisSaati.ToString("HH:mm")-@Model.KapanisSaati.ToString("HH:mm")</p>
+
+<div class="row">
+    <div class="col-md-7">
+        <h2 class="h5">Hizmetler</h2>
+        <table class="table table-sm">
+            <thead><tr><th>Hizmet</th><th>Süre</th><th class="text-end">Ücret</th></tr></thead>
+            <tbody>
+            @foreach (var h in Model.Hizmetler.OrderBy(h => h.Ad))
+            {
+                <tr><td>@h.Ad</td><td>@h.SureDakika dk</td><td class="text-end">@h.Ucret.ToString("N2") ₺</td></tr>
+            }
+            </tbody>
+        </table>
+    </div>
+    <div class="col-md-5">
+        <h2 class="h5">Veteriner Hekimler</h2>
+        <ul class="list-group">
+            @foreach (var v in Model.Veterinerler.OrderBy(v => v.AdSoyad))
+            {
+                <li class="list-group-item">@v.AdSoyad <span class="text-muted small">@v.Unvan</span></li>
+            }
+        </ul>
+    </div>
+</div>
+<a asp-action="Index" class="btn btn-link mt-3">Klinikler</a>

@@ -1,2 +1,17 @@
-﻿<script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+<script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
 <script src="~/lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.js"></script>
+<script>
+    // validation mesajlari turkce
+    $.extend($.validator.messages, {
+        required: "Bu alan zorunludur.",
+        email: "Geçerli bir e-posta adresi giriniz.",
+        number: "Geçerli bir sayı giriniz.",
+        digits: "Sadece rakam giriniz.",
+        date: "Geçerli bir tarih giriniz.",
+        maxlength: $.validator.format("En fazla {0} karakter giriniz."),
+        minlength: $.validator.format("En az {0} karakter giriniz."),
+        max: $.validator.format("{0} veya daha küçük bir değer giriniz."),
+        min: $.validator.format("{0} veya daha büyük bir değer giriniz."),
+        step: $.validator.format("{0} değerinin katı olmalıdır.")
+    });
+</script>

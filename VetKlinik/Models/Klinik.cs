@@ -19,9 +19,11 @@ public class Klinik
     [StringLength(20)]
     public string? Telefon { get; set; }
 
+    [Required(ErrorMessage = "Açılış saati zorunludur.")]
     [Display(Name = "Açılış Saati")]
     public TimeOnly AcilisSaati { get; set; } = new(9, 0);
 
+    [Required(ErrorMessage = "Kapanış saati zorunludur.")]
     [Display(Name = "Kapanış Saati")]
     public TimeOnly KapanisSaati { get; set; } = new(18, 0);
 

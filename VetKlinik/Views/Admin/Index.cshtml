@@ -1,0 +1,24 @@
+@model AdminPanelViewModel
+@{ ViewData["Title"] = "Admin Paneli"; }
+
+<h1 class="h3 mb-4">Admin Paneli</h1>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-2"><div class="card text-center h-100"><div class="card-body">
+        <div class="fs-2 fw-bold">@Model.KlinikSayisi</div><div class="text-muted small">Klinik</div></div></div></div>
+    <div class="col-6 col-lg-2"><div class="card text-center h-100"><div class="card-body">
+        <div class="fs-2 fw-bold">@Model.HizmetSayisi</div><div class="text-muted small">Hizmet</div></div></div></div>
+    <div class="col-6 col-lg-2"><div class="card text-center h-100"><div class="card-body">
+        <div class="fs-2 fw-bold">@Model.VeterinerSayisi</div><div class="text-muted small">Veteriner</div></div></div></div>
+    <div class="col-6 col-lg-2"><div class="card text-center h-100"><div class="card-body">
+        <div class="fs-2 fw-bold">@Model.EvcilHayvanSayisi</div><div class="text-muted small">Evcil Hayvan</div></div></div></div>
+    <div class="col-6 col-lg-2"><div class="card text-center h-100 border-warning"><div class="card-body">
+        <div class="fs-2 fw-bold text-warning">@Model.BekleyenRandevuSayisi</div><div class="text-muted small">Onay Bekleyen</div></div></div></div>
+    <div class="col-6 col-lg-2"><div class="card text-center h-100"><div class="card-body">
+        <div class="fs-2 fw-bold">@Model.BugunkuRandevuSayisi</div><div class="text-muted small">Bugünkü Randevu</div></div></div></div>
+</div>
+
+<div class="list-group">
+    <a class="list-group-item list-group-item-action" asp-controller="Klinikler" asp-action="Index">Klinik yönetimi</a>
+    <a class="list-group-item list-group-item-action" asp-controller="Hizmetler" asp-action="Index">Hizmet yönetimi</a>
+</div>
