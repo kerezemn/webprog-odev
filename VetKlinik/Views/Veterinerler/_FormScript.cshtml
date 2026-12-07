@@ -1,0 +1,15 @@
+<script>
+    // klinik degisince sadece o klinigin hizmetleri gozuksun
+    $(function () {
+        function hizmetleriFiltrele() {
+            var klinikId = $('#klinikSecimi').val();
+            $('.hizmet-secenek').each(function () {
+                var uygun = $(this).data('klinik').toString() === klinikId;
+                $(this).toggle(uygun);
+                if (!uygun) $(this).find('input').prop('checked', false);
+            });
+        }
+        $('#klinikSecimi').on('change', hizmetleriFiltrele);
+        hizmetleriFiltrele();
+    });
+</script>

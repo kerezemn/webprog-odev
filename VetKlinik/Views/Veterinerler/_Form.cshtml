@@ -1,0 +1,50 @@
+@model VeterinerFormViewModel
+<div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="AdSoyad" class="form-label"></label>
+        <input asp-for="AdSoyad" class="form-control" />
+        <span asp-validation-for="AdSoyad" class="text-danger small"></span>
+    </div>
+    <div class="col-md-3 mb-3">
+        <label asp-for="Unvan" class="form-label"></label>
+        <input asp-for="Unvan" class="form-control" placeholder="Uzm. Vet. Hekim" />
+    </div>
+    <div class="col-md-3 mb-3">
+        <label asp-for="Telefon" class="form-label"></label>
+        <input asp-for="Telefon" class="form-control" />
+        <span asp-validation-for="Telefon" class="text-danger small"></span>
+    </div>
+</div>
+<div class="mb-3 col-md-6">
+    <label asp-for="KlinikId" class="form-label"></label>
+    <select asp-for="KlinikId" asp-items="Model.Klinikler" class="form-select" id="klinikSecimi">
+        <option value="0">-- Klinik seçin --</option>
+    </select>
+    <span asp-validation-for="KlinikId" class="text-danger small"></span>
+</div>
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label class="form-label fw-semibold">Uzmanlık alanları</label>
+        @foreach (var u in Model.Uzmanliklar)
+        {
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="SeciliUzmanliklar" value="@u.Value" id="uz-@u.Value"
+                       checked="@Model.SeciliUzmanliklar.Contains(int.Parse(u.Value))" />
+                <label class="form-check-label" for="uz-@u.Value">@u.Text</label>
+            </div>
+        }
+    </div>
+    <div class="col-md-6 mb-3">
+        <label class="form-label fw-semibold">Verebildiği hizmetler</label>
+        <div class="form-text mb-1">Yalnızca seçilen kliniğin hizmetleri listelenir.</div>
+        @foreach (var h in Model.Hizmetler)
+        {
+            <div class="form-check hizmet-secenek" data-klinik="@h.KlinikId">
+                <input class="form-check-input" type="checkbox" name="SeciliHizmetler" value="@h.Id" id="hz-@h.Id"
+                       checked="@Model.SeciliHizmetler.Contains(h.Id)" />
+                <label class="form-check-label" for="hz-@h.Id">@h.Ad</label>
+            </div>
+        }
+    </div>
+</div>

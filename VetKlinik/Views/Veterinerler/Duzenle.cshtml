@@ -1,0 +1,14 @@
+@model VeterinerFormViewModel
+@{ ViewData["Title"] = "Hekim Düzenle"; }
+<h1 class="h3 mb-3">Hekim Düzenle</h1>
+<form asp-action="Duzenle" method="post">
+    <input type="hidden" asp-for="Id" />
+    <partial name="_Form" />
+    <p class="text-muted small">Giriş hesabı: @(Model.MevcutHesapEmail ?? "yok")</p>
+    <button type="submit" class="btn btn-primary">Kaydet</button>
+    <a asp-action="Detay" asp-route-id="@Model.Id" class="btn btn-link">Vazgeç</a>
+</form>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <partial name="_FormScript" />
+}

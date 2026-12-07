@@ -1,0 +1,33 @@
+@model List<Uzmanlik>
+@{ ViewData["Title"] = "Uzmanlık Alanları"; }
+<h1 class="h3 mb-3">Uzmanlık Alanları</h1>
+<div class="row">
+    <div class="col-md-7">
+        <table class="table align-middle">
+            <thead><tr><th>Uzmanlık</th><th>Hekim sayısı</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var u in Model)
+            {
+                <tr>
+                    <td>@u.Ad</td>
+                    <td>@u.Veterinerler.Count</td>
+                    <td class="text-end">
+                        <form asp-action="Sil" asp-route-id="@u.Id" method="post"
+                              onsubmit="return confirm('@u.Ad silinsin mi?');">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+    <div class="col-md-5">
+        <form asp-action="Ekle" method="post" class="card card-body">
+            <label for="Ad" class="form-label">Yeni uzmanlık</label>
+            <input id="Ad" name="Ad" class="form-control mb-2" maxlength="60" required />
+            <button type="submit" class="btn btn-primary">Ekle</button>
+        </form>
+        <a asp-controller="Veterinerler" asp-action="Index" class="btn btn-link mt-2">Hekimler</a>
+    </div>
+</div>

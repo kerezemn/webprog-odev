@@ -1,0 +1,28 @@
+@model VeterinerFormViewModel
+@{ ViewData["Title"] = "Yeni Veteriner Hekim"; }
+<h1 class="h3 mb-3">Yeni Veteriner Hekim</h1>
+<form asp-action="Ekle" method="post">
+    <partial name="_Form" />
+    <fieldset class="border rounded p-3 mb-3">
+        <legend class="fs-6 fw-semibold w-auto px-2">Giriş hesabı (isteğe bağlı)</legend>
+        <p class="form-text">Hekim kendi randevularını onaylayabilmek ve muayene notu girebilmek için bu hesapla giriş yapar.</p>
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label asp-for="HesapEmail" class="form-label"></label>
+                <input asp-for="HesapEmail" class="form-control" autocomplete="off" />
+                <span asp-validation-for="HesapEmail" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label asp-for="HesapSifre" class="form-label"></label>
+                <input asp-for="HesapSifre" class="form-control" autocomplete="new-password" />
+                <span asp-validation-for="HesapSifre" class="text-danger small"></span>
+            </div>
+        </div>
+    </fieldset>
+    <button type="submit" class="btn btn-primary">Kaydet</button>
+    <a asp-action="Index" class="btn btn-link">Vazgeç</a>
+</form>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <partial name="_FormScript" />
+}
