@@ -1,5 +1,11 @@
 <ul class="navbar-nav me-auto">
     <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index">Ana Sayfa</a></li>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <li class="nav-item">
+            <a class="nav-link" asp-controller="EvcilHayvanlar" asp-action="Index">@(User.IsInRole(Roller.Uye) ? "Evcil Hayvanlarım" : "Hastalar")</a>
+        </li>
+    }
     @if (User.IsInRole(Roller.Admin))
     {
         <li class="nav-item dropdown">

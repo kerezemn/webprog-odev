@@ -20,3 +20,4 @@ html { font-size: 15px; }
 .table thead th { white-space: nowrap; }
 .input-validation-error { border-color: var(--bs-danger); }
 .vk-kart-ikon { font-size: 2rem; }
+.vk-hayvan-foto { height: 160px; object-fit: cover; }

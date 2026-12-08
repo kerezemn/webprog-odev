@@ -7,6 +7,7 @@ using Microsoft.Extensions.WebEncoders;
 using Microsoft.EntityFrameworkCore;
 using VetKlinik.Data;
 using VetKlinik.Models;
+using VetKlinik.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -35,6 +36,10 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.LogoutPath = "/Hesap/Cikis";
     options.AccessDeniedPath = "/Hesap/ErisimEngellendi";
 });
+
+// servisler (mvc, api ve mcp ayni servisleri kullaniyor)
+builder.Services.AddScoped<EvcilHayvanServisi>();
+builder.Services.AddScoped<AsiServisi>();
 
 builder.Services.AddControllersWithViews(options =>
 {
@@ -81,6 +86,7 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseStaticFiles(); // çalışma anında yüklenen fotoğraflar (wwwroot/uploads) için
 app.UseRouting();
 
 app.UseAuthentication();

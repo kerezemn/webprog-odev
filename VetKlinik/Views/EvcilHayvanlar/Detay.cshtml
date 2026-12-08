@@ -1,0 +1,92 @@
+@using VetKlinik.Dtos
+@using VetKlinik.Services
+@model EvcilHayvan
+@{
+    ViewData["Title"] = Model.Ad;
+    var takvim = (AsiTakvimiDto)ViewBag.AsiTakvimi;
+    var randevular = (List<Randevu>)ViewBag.Randevular;
+    var duzenleyebilir = (bool)ViewBag.Duzenleyebilir;
+}
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        @if (Model.FotografYolu is not null)
+        {
+            <img src="@Model.FotografYolu" alt="@Model.Ad" class="img-fluid rounded shadow-sm" />
+        }
+        else
+        {
+            <div class="rounded bg-light d-flex align-items-center justify-content-center text-muted" style="height:200px">Fotoğraf yok</div>
+        }
+    </div>
+    <div class="col-md-9">
+        <h1 class="h3">@Model.Ad</h1>
+        <dl class="row mb-2">
+            <dt class="col-sm-3">Tür / Irk</dt><dd class="col-sm-9">@Model.Tur @(Model.Irk is null ? "" : "/ " + Model.Irk)</dd>
+            <dt class="col-sm-3">Doğum tarihi</dt><dd class="col-sm-9">@Model.DogumTarihi.ToString("dd.MM.yyyy") (@Gosterim.Yas(Model.DogumTarihi))</dd>
+            <dt class="col-sm-3">Kilo</dt><dd class="col-sm-9">@Model.Kilo kg</dd>
+            <dt class="col-sm-3">Sahibi</dt><dd class="col-sm-9">@Model.Sahip?.AdSoyad</dd>
+        </dl>
+        @if (duzenleyebilir)
+        {
+            <a asp-action="Duzenle" asp-route-id="@Model.Id" class="btn btn-outline-secondary btn-sm">Düzenle</a>
+            <a asp-action="Sil" asp-route-id="@Model.Id" class="btn btn-outline-danger btn-sm">Sil</a>
+        }
+        <a asp-action="Index" class="btn btn-link btn-sm">Listeye dön</a>
+    </div>
+</div>
+
+<div class="d-flex justify-content-between align-items-center">
+    <h2 class="h5 mb-0">Aşı takvimi</h2>
+    <a asp-controller="AsiKayitlari" asp-action="Ekle" asp-route-hayvanId="@Model.Id" class="btn btn-sm btn-primary">+ Aşı kaydı ekle</a>
+</div>
+@if (takvim.Geciken.Count > 0)
+{
+    <div class="alert alert-danger mt-2 mb-0 py-2">
+        Geciken aşı: @string.Join(", ", takvim.Geciken.Select(a => $"{a.AsiAdi} ({a.SonrakiDozTarihi:dd.MM.yyyy})"))
+    </div>
+}
+@{ var yakin = takvim.Yaklasan.Where(a => a.Durum == "Yaklaşıyor").ToList(); }
+@if (yakin.Count > 0)
+{
+    <div class="alert alert-warning mt-2 mb-0 py-2">
+        @AsiServisi.YaklasanGunSayisi gün içinde yapılması gereken aşı: @string.Join(", ", yakin.Select(a => $"{a.AsiAdi} ({a.SonrakiDozTarihi:dd.MM.yyyy})"))
+    </div>
+}
+<table class="table table-sm align-middle mt-2">
+    <thead><tr><th>Aşı</th><th>Yapıldığı tarih</th><th>Sonraki doz</th><th>Durum</th><th>Not</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var a in takvim.Gecmis)
+    {
+        <tr>
+            <td>@a.AsiAdi</td>
+            <td>@a.YapildigiTarih.ToString("dd.MM.yyyy")</td>
+            <td>@(a.SonrakiDozTarihi?.ToString("dd.MM.yyyy") ?? "-")</td>
+            <td><span class="badge text-bg-@Gosterim.AsiDurumRengi(a.Durum)">@a.Durum</span></td>
+            <td class="small">@a.Notlar</td>
+            <td class="text-end text-nowrap">
+                <a asp-controller="AsiKayitlari" asp-action="Duzenle" asp-route-id="@a.Id" class="btn btn-sm btn-outline-secondary">Düzenle</a>
+                <a asp-controller="AsiKayitlari" asp-action="Sil" asp-route-id="@a.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+            </td>
+        </tr>
+    }
+    @if (takvim.Gecmis.Count == 0) { <tr><td colspan="6" class="text-muted">Aşı kaydı yok.</td></tr> }
+    </tbody>
+</table>
+
+<h2 class="h5 mt-4">Randevu ve muayene geçmişi</h2>
+<table class="table table-sm align-middle">
+    <thead><tr><th>Tarih</th><th>Hizmet</th><th>Hekim</th><th>Durum</th><th>Muayene notu</th></tr></thead>
+    <tbody>
+    @foreach (var r in randevular)
+    {
+        <tr>
+            <td class="text-nowrap">@r.Baslangic.ToString("dd.MM.yyyy HH:mm")</td>
+            <td>@r.Hizmet?.Ad</td>
+            <td>@r.Veteriner?.AdSoyad</td>
+            <td><partial name="_DurumRozeti" model="r.Durum" /></td>
+            <td class="small">@r.MuayeneNotu</td>
+        </tr>
+    }
+    @if (randevular.Count == 0) { <tr><td colspan="5" class="text-muted">Henüz randevu yok.</td></tr> }
+    </tbody>
+</table>
