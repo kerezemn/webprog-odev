@@ -40,6 +40,7 @@ builder.Services.ConfigureApplicationCookie(options =>
 // servisler (mvc, api ve mcp ayni servisleri kullaniyor)
 builder.Services.AddScoped<EvcilHayvanServisi>();
 builder.Services.AddScoped<AsiServisi>();
+builder.Services.AddScoped<RandevuServisi>();
 
 builder.Services.AddControllersWithViews(options =>
 {
