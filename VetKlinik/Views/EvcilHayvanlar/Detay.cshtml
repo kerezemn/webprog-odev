@@ -73,14 +73,20 @@
     </tbody>
 </table>
 
-<h2 class="h5 mt-4">Randevu ve muayene geçmişi</h2>
+<div class="d-flex justify-content-between align-items-center mt-4">
+    <h2 class="h5 mb-0">Randevu ve muayene geçmişi</h2>
+    @if (duzenleyebilir)
+    {
+        <a asp-controller="Randevular" asp-action="Al" asp-route-hayvanId="@Model.Id" class="btn btn-sm btn-primary">+ Randevu al</a>
+    }
+</div>
 <table class="table table-sm align-middle">
     <thead><tr><th>Tarih</th><th>Hizmet</th><th>Hekim</th><th>Durum</th><th>Muayene notu</th></tr></thead>
     <tbody>
     @foreach (var r in randevular)
     {
         <tr>
-            <td class="text-nowrap">@r.Baslangic.ToString("dd.MM.yyyy HH:mm")</td>
+            <td class="text-nowrap"><a asp-controller="Randevular" asp-action="Detay" asp-route-id="@r.Id">@r.Baslangic.ToString("dd.MM.yyyy HH:mm")</a></td>
             <td>@r.Hizmet?.Ad</td>
             <td>@r.Veteriner?.AdSoyad</td>
             <td><partial name="_DurumRozeti" model="r.Durum" /></td>

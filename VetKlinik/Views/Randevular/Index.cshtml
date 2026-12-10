@@ -1,0 +1,47 @@
+@using VetKlinik.Dtos
+@model List<RandevuDto>
+@{
+    ViewData["Title"] = "Randevular";
+    var seciliDurum = ViewBag.Durum as RandevuDurumu?;
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">@(User.IsInRole(Roller.Uye) ? "Randevularım" : "Randevular")</h1>
+    @if (User.IsInRole(Roller.Uye) || User.IsInRole(Roller.Admin))
+    {
+        <a asp-action="Al" class="btn btn-primary">+ Randevu Al</a>
+    }
+</div>
+<form method="get" class="row g-2 align-items-center mb-3">
+    <div class="col-auto">
+        <select name="durum" class="form-select" onchange="this.form.submit()">
+            <option value="">Tüm durumlar</option>
+            @foreach (var d in Enum.GetValues<RandevuDurumu>())
+            {
+                <option value="@d" selected="@(seciliDurum == d)">@Gosterim.DurumAdi(d)</option>
+            }
+        </select>
+    </div>
+    <div class="col-auto form-check ms-2">
+        <input class="form-check-input" type="checkbox" name="gelecek" value="true" id="gelecek"
+               checked="@((bool)ViewBag.Gelecek)" onchange="this.form.submit()" />
+        <label class="form-check-label" for="gelecek">Yalnızca ileri tarihli</label>
+    </div>
+</form>
+<table class="table table-hover align-middle">
+    <thead><tr><th>Tarih / Saat</th><th>Evcil Hayvan</th><th>Hizmet</th><th>Hekim</th><th class="text-end">Ücret</th><th>Durum</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var r in Model)
+    {
+        <tr>
+            <td class="text-nowrap">@r.Baslangic.ToString("dd.MM.yyyy ddd HH:mm")</td>
+            <td>@r.EvcilHayvanAdi</td>
+            <td>@r.HizmetAdi <span class="text-muted small">(@r.SureDakika dk)</span></td>
+            <td>@r.VeterinerAdi</td>
+            <td class="text-end">@r.Ucret.ToString("N2") ₺</td>
+            <td><partial name="_DurumRozeti" model="Enum.Parse<RandevuDurumu>(r.Durum)" /></td>
+            <td class="text-end"><a asp-action="Detay" asp-route-id="@r.Id" class="btn btn-sm btn-outline-primary">Detay</a></td>
+        </tr>
+    }
+    @if (Model.Count == 0) { <tr><td colspan="7" class="text-muted">Randevu bulunamadı.</td></tr> }
+    </tbody>
+</table>

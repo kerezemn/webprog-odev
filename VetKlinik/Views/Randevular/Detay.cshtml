@@ -1,0 +1,39 @@
+@using VetKlinik.Dtos
+@model RandevuDto
+@{
+    ViewData["Title"] = "Randevu Detayı";
+    var durum = Enum.Parse<RandevuDurumu>(Model.Durum);
+    var aktif = durum is RandevuDurumu.Bekliyor or RandevuDurumu.Onaylandi;
+}
+<h1 class="h3 mb-3">Randevu #@Model.Id <partial name="_DurumRozeti" model="durum" /></h1>
+<div class="row g-4">
+    <div class="col-md-7">
+        <dl class="row">
+            <dt class="col-sm-4">Evcil hayvan</dt>
+            <dd class="col-sm-8"><a asp-controller="EvcilHayvanlar" asp-action="Detay" asp-route-id="@Model.EvcilHayvanId">@Model.EvcilHayvanAdi</a></dd>
+            <dt class="col-sm-4">Hizmet</dt><dd class="col-sm-8">@Model.HizmetAdi</dd>
+            <dt class="col-sm-4">Hekim</dt><dd class="col-sm-8">@Model.VeterinerAdi</dd>
+            <dt class="col-sm-4">Tarih / Saat</dt><dd class="col-sm-8">@Model.Baslangic.ToString("dd MMMM yyyy dddd, HH:mm") - @Model.Bitis.ToString("HH:mm")</dd>
+            <dt class="col-sm-4">Süre</dt><dd class="col-sm-8">@Model.SureDakika dakika</dd>
+            <dt class="col-sm-4">Ücret</dt><dd class="col-sm-8">@Model.Ucret.ToString("N2") ₺</dd>
+            <dt class="col-sm-4">Sahip notu</dt><dd class="col-sm-8">@(Model.SahipNotu ?? "-")</dd>
+            @if (Model.RedNedeni is not null)
+            {
+                <dt class="col-sm-4">Red nedeni</dt><dd class="col-sm-8 text-danger">@Model.RedNedeni</dd>
+            }
+            @if (Model.MuayeneNotu is not null)
+            {
+                <dt class="col-sm-4">Muayene notu</dt><dd class="col-sm-8" style="white-space:pre-line">@Model.MuayeneNotu</dd>
+            }
+        </dl>
+    </div>
+    <div class="col-md-5">
+        @if (aktif && Model.Baslangic > DateTime.Now && (User.IsInRole(Roller.Uye) || User.IsInRole(Roller.Admin)))
+        {
+            <form asp-action="Iptal" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('Randevu iptal edilsin mi?');">
+                <button type="submit" class="btn btn-outline-danger">Randevuyu iptal et</button>
+            </form>
+        }
+    </div>
+</div>
+<a asp-action="Index" class="btn btn-link px-0 mt-3">Randevular</a>

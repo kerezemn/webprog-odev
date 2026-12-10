@@ -1,0 +1,116 @@
+@model RandevuAlViewModel
+@{ ViewData["Title"] = "Randevu Al"; }
+
+<h1 class="h3 mb-3">Randevu Al</h1>
+<div class="row g-4">
+    <div class="col-lg-5">
+        <form asp-action="Al" method="post" id="randevuFormu" class="card card-body shadow-sm">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+            <div class="mb-3">
+                <label asp-for="EvcilHayvanId" class="form-label"></label>
+                <select asp-for="EvcilHayvanId" asp-items="Model.Hayvanlar" class="form-select">
+                    <option value="0">-- Seçin --</option>
+                </select>
+                <span asp-validation-for="EvcilHayvanId" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="HizmetId" class="form-label"></label>
+                <select asp-for="HizmetId" asp-items="Model.Hizmetler" class="form-select">
+                    <option value="0">-- Seçin --</option>
+                </select>
+                <span asp-validation-for="HizmetId" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Tarih" class="form-label"></label>
+                <input asp-for="Tarih" type="date" class="form-control"
+                       min="@DateTime.Today.ToString("yyyy-MM-dd")" max="@DateTime.Today.AddDays(90).ToString("yyyy-MM-dd")" />
+                <span asp-validation-for="Tarih" class="text-danger small"></span>
+            </div>
+            <div class="row">
+                <div class="col-7 mb-3">
+                    <label asp-for="VeterinerId" class="form-label"></label>
+                    <select asp-for="VeterinerId" asp-items="Model.Veterinerler" class="form-select">
+                        <option value="0">-- Seçin --</option>
+                    </select>
+                    <span asp-validation-for="VeterinerId" class="text-danger small"></span>
+                </div>
+                <div class="col-5 mb-3">
+                    <label asp-for="Saat" class="form-label"></label>
+                    <input asp-for="Saat" type="time" step="900" class="form-control" />
+                    <span asp-validation-for="Saat" class="text-danger small"></span>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label asp-for="SahipNotu" class="form-label"></label>
+                <textarea asp-for="SahipNotu" rows="2" class="form-control" placeholder="Şikâyet, özel durum vb."></textarea>
+                <span asp-validation-for="SahipNotu" class="text-danger small"></span>
+            </div>
+            <button type="submit" class="btn btn-primary">Randevu Talebi Oluştur</button>
+            <p class="form-text mb-0 mt-2">Randevu "Bekliyor" durumunda oluşturulur; hekim veya yönetici onaylar.</p>
+        </form>
+    </div>
+    <div class="col-lg-7">
+        <h2 class="h5">Boş saatler</h2>
+        <p class="text-muted small" id="saatBilgi">Hizmet ve tarih seçtiğinizde uygun hekimler ve boş saatler burada listelenir. Bir saate tıklayarak seçebilirsiniz.</p>
+        <div id="uygunSaatler"></div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        $(function () {
+            var $hizmet = $('#HizmetId'), $tarih = $('#Tarih'), $vet = $('#VeterinerId'), $saat = $('#Saat');
+            var $liste = $('#uygunSaatler'), $bilgi = $('#saatBilgi');
+
+            function saatleriYukle() {
+                var hizmetId = $hizmet.val(), tarih = $tarih.val();
+                $liste.empty();
+                if (hizmetId === '0' || !tarih) return;
+
+                $bilgi.text('Yükleniyor...');
+                $.getJSON('@Url.Action("UygunSaatler")', { hizmetId: hizmetId, tarih: tarih })
+                    .done(function (veri) {
+                        $bilgi.text(veri.hizmetAdi + ' - ' + veri.sureDakika + ' dk. Bir saate tıklayın.');
+                        var secili = $vet.val();
+                        $vet.find('option:not([value="0"])').remove();
+                        $.each(veri.hekimler, function (_, h) {
+                            $vet.append($('<option>').val(h.veterinerId).text(h.adSoyad));
+                        });
+                        $vet.val($vet.find('option[value="' + secili + '"]').length ? secili : '0');
+
+                        if (veri.hekimler.length === 0) {
+                            $liste.append('<div class="alert alert-info">Bu hizmeti veren hekim yok.</div>');
+                        }
+                        $.each(veri.hekimler, function (_, h) {
+                            var $kart = $('<div class="card mb-2"><div class="card-body py-2"></div></div>');
+                            var $govde = $kart.find('.card-body');
+                            $govde.append($('<div class="fw-semibold">').text(h.adSoyad + ' ').append(
+                                $('<span class="text-muted small">').text(h.uzmanliklar.join(', '))));
+                            if (h.bosSaatler.length === 0) {
+                                $govde.append('<div class="text-muted small">Bu gün için boş saat yok.</div>');
+                            }
+                            var $saatler = $('<div class="d-flex flex-wrap gap-1 mt-1">');
+                            $.each(h.bosSaatler, function (_, s) {
+                                $('<button type="button" class="btn btn-sm btn-outline-primary slot">')
+                                    .text(s).data({ vet: h.veterinerId, saat: s }).appendTo($saatler);
+                            });
+                            $govde.append($saatler);
+                            $liste.append($kart);
+                        });
+                    })
+                    .fail(function () { $bilgi.text('Boş saatler alınamadı.'); });
+            }
+
+            $liste.on('click', '.slot', function () {
+                $('.slot').removeClass('active');
+                $(this).addClass('active');
+                $vet.val($(this).data('vet'));
+                $saat.val($(this).data('saat'));
+            });
+
+            $hizmet.add($tarih).on('change', saatleriYukle);
+            saatleriYukle();
+        });
+    </script>
+}

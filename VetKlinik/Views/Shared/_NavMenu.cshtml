@@ -5,6 +5,13 @@
         <li class="nav-item">
             <a class="nav-link" asp-controller="EvcilHayvanlar" asp-action="Index">@(User.IsInRole(Roller.Uye) ? "Evcil Hayvanlarım" : "Hastalar")</a>
         </li>
+        <li class="nav-item">
+            <a class="nav-link" asp-controller="Randevular" asp-action="Index">@(User.IsInRole(Roller.Uye) ? "Randevularım" : "Randevular")</a>
+        </li>
+        @if (User.IsInRole(Roller.Uye))
+        {
+            <li class="nav-item"><a class="nav-link" asp-controller="Randevular" asp-action="Al">Randevu Al</a></li>
+        }
     }
     @if (User.IsInRole(Roller.Admin))
     {
