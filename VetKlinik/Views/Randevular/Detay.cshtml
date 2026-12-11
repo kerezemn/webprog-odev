@@ -4,6 +4,7 @@
     ViewData["Title"] = "Randevu Detayı";
     var durum = Enum.Parse<RandevuDurumu>(Model.Durum);
     var aktif = durum is RandevuDurumu.Bekliyor or RandevuDurumu.Onaylandi;
+    var yonetebilir = (bool)ViewBag.Yonetebilir;
 }
 <h1 class="h3 mb-3">Randevu #@Model.Id <partial name="_DurumRozeti" model="durum" /></h1>
 <div class="row g-4">
@@ -28,6 +29,34 @@
         </dl>
     </div>
     <div class="col-md-5">
+        @if (yonetebilir && durum == RandevuDurumu.Bekliyor)
+        {
+            <div class="card mb-3 border-warning">
+                <div class="card-body">
+                    <h2 class="h6">Onay işlemi</h2>
+                    <form asp-action="Onayla" asp-route-id="@Model.Id" method="post" class="mb-2">
+                        <button type="submit" class="btn btn-success w-100">Onayla</button>
+                    </form>
+                    <form asp-action="Reddet" asp-route-id="@Model.Id" method="post">
+                        <textarea name="redNedeni" class="form-control mb-2" rows="2" maxlength="300" required placeholder="Red nedeni"></textarea>
+                        <button type="submit" class="btn btn-outline-danger w-100">Reddet</button>
+                    </form>
+                </div>
+            </div>
+        }
+        @if (yonetebilir && durum is (RandevuDurumu.Onaylandi or RandevuDurumu.Tamamlandi) && Model.Baslangic.Date <= DateTime.Today)
+        {
+            <div class="card mb-3 border-success">
+                <div class="card-body">
+                    <h2 class="h6">@(durum == RandevuDurumu.Tamamlandi ? "Muayene notunu güncelle" : "Muayeneyi tamamla")</h2>
+                    <form asp-action="Tamamla" asp-route-id="@Model.Id" method="post">
+                        <textarea name="muayeneNotu" class="form-control mb-2" rows="5" maxlength="2000" required
+                                  placeholder="Bulgular, tanı, tedavi, öneriler...">@Model.MuayeneNotu</textarea>
+                        <button type="submit" class="btn btn-success w-100">Kaydet</button>
+                    </form>
+                </div>
+            </div>
+        }
         @if (aktif && Model.Baslangic > DateTime.Now && (User.IsInRole(Roller.Uye) || User.IsInRole(Roller.Admin)))
         {
             <form asp-action="Iptal" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('Randevu iptal edilsin mi?');">

@@ -225,6 +225,69 @@ public class RandevuServisi(AppDbContext db, EvcilHayvanServisi hayvanServisi)
         return null;
     }
 
+    public async Task<bool> YonetebilirMiAsync(ClaimsPrincipal user, int randevuId)
+    {
+        if (user.AdminMi())
+            return await db.Randevular.AnyAsync(r => r.Id == randevuId);
+        if (!user.VeterinerMi())
+            return false;
+        var kullaniciId = user.Id();
+        return await db.Randevular.AnyAsync(r => r.Id == randevuId && r.Veteriner!.KullaniciId == kullaniciId);
+    }
+
+    public Task<string?> OnaylaAsync(ClaimsPrincipal user, int randevuId) =>
+        DurumDegistirAsync(user, randevuId, r =>
+        {
+            if (r.Durum != RandevuDurumu.Bekliyor)
+                return "Yalnızca \"Bekliyor\" durumundaki randevular onaylanabilir.";
+            if (r.Baslangic <= DateTime.Now)
+                return "Saati geçmiş bir randevu onaylanamaz.";
+            r.Durum = RandevuDurumu.Onaylandi;
+            r.RedNedeni = null;
+            return null;
+        });
+
+    public Task<string?> ReddetAsync(ClaimsPrincipal user, int randevuId, string? neden) =>
+        DurumDegistirAsync(user, randevuId, r =>
+        {
+            if (r.Durum != RandevuDurumu.Bekliyor)
+                return "Yalnızca \"Bekliyor\" durumundaki randevular reddedilebilir.";
+            if (string.IsNullOrWhiteSpace(neden))
+                return "Red nedeni yazılmalıdır.";
+            r.Durum = RandevuDurumu.Reddedildi;
+            if (neden.Length > 300)
+                return "Red nedeni en fazla 300 karakter olabilir.";
+            r.RedNedeni = neden.Trim();
+            return null;
+        });
+
+    public Task<string?> TamamlaAsync(ClaimsPrincipal user, int randevuId, string? muayeneNotu) =>
+        DurumDegistirAsync(user, randevuId, r =>
+        {
+            if (r.Durum is not (RandevuDurumu.Onaylandi or RandevuDurumu.Tamamlandi))
+                return "Yalnızca onaylanmış randevular tamamlanabilir.";
+            if (r.Baslangic.Date > DateTime.Today)
+                return "İleri tarihli bir randevu henüz tamamlanamaz.";
+            if (string.IsNullOrWhiteSpace(muayeneNotu))
+                return "Muayene notu boş olamaz.";
+            r.Durum = RandevuDurumu.Tamamlandi;
+            if (muayeneNotu.Length > 2000)
+                return "Muayene notu en fazla 2000 karakter olabilir.";
+            r.MuayeneNotu = muayeneNotu.Trim();
+            return null;
+        });
+
+    private async Task<string?> DurumDegistirAsync(ClaimsPrincipal user, int randevuId, Func<Randevu, string?> islem)
+    {
+        if (!await YonetebilirMiAsync(user, randevuId))
+            return "Bu randevu üzerinde işlem yetkiniz yok.";
+        var randevu = await db.Randevular.FirstAsync(r => r.Id == randevuId);
+        var hata = islem(randevu);
+        if (hata is null)
+            await db.SaveChangesAsync();
+        return hata;
+    }
+
     private static TimeOnly Max(TimeOnly a, TimeOnly b) => a > b ? a : b;
     private static TimeOnly Min(TimeOnly a, TimeOnly b) => a < b ? a : b;
 }

@@ -12,6 +12,10 @@
         {
             <li class="nav-item"><a class="nav-link" asp-controller="Randevular" asp-action="Al">Randevu Al</a></li>
         }
+        @if (User.IsInRole(Roller.Veteriner))
+        {
+            <li class="nav-item"><a class="nav-link" asp-controller="Randevular" asp-action="HekimPaneli">Hekim Paneli</a></li>
+        }
     }
     @if (User.IsInRole(Roller.Admin))
     {
@@ -24,6 +28,7 @@
                 <li><a class="dropdown-item" asp-controller="Hizmetler" asp-action="Index">Hizmetler</a></li>
                 <li><a class="dropdown-item" asp-controller="Veterinerler" asp-action="Index">Veteriner Hekimler</a></li>
                 <li><a class="dropdown-item" asp-controller="Uzmanliklar" asp-action="Index">Uzmanlık Alanları</a></li>
+                <li><a class="dropdown-item" asp-controller="Randevular" asp-action="Index" asp-route-durum="Bekliyor">Onay Bekleyen Randevular</a></li>
             </ul>
         </li>
     }

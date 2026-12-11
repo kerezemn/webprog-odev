@@ -1,3 +1,4 @@
+@model AnaSayfaViewModel
 @{ ViewData["Title"] = "Ana Sayfa"; }
 
 <div class="p-5 mb-4 rounded-3 vk-hero">
@@ -8,4 +9,101 @@
         <a asp-controller="Hesap" asp-action="Kayit" class="btn btn-light btn-lg me-2">Hemen Üye Ol</a>
         <a asp-controller="Hesap" asp-action="Giris" class="btn btn-outline-light btn-lg">Giriş Yap</a>
     }
+    else if (User.IsInRole(Roller.Uye))
+    {
+        <a asp-controller="Randevular" asp-action="Al" class="btn btn-light btn-lg">Randevu Al</a>
+    }
+    else if (User.IsInRole(Roller.Veteriner))
+    {
+        <a asp-controller="Randevular" asp-action="HekimPaneli" class="btn btn-light btn-lg">Hekim Paneli</a>
+    }
+    else if (User.IsInRole(Roller.Admin))
+    {
+        <a asp-controller="Admin" asp-action="Index" class="btn btn-light btn-lg">Admin Paneli</a>
+    }
 </div>
+
+@if (User.IsInRole(Roller.Uye))
+{
+    <div class="row g-4 mb-4">
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header fw-semibold">Yaklaşan randevularım</div>
+                <ul class="list-group list-group-flush">
+                    @foreach (var r in Model.YaklasanRandevular)
+                    {
+                        <li class="list-group-item d-flex justify-content-between">
+                            <a asp-controller="Randevular" asp-action="Detay" asp-route-id="@r.Id">
+                                @r.Baslangic.ToString("dd.MM ddd HH:mm") - @r.EvcilHayvanAdi, @r.HizmetAdi
+                            </a>
+                            <partial name="_DurumRozeti" model="Enum.Parse<RandevuDurumu>(r.Durum)" />
+                        </li>
+                    }
+                    @if (Model.YaklasanRandevular.Count == 0) { <li class="list-group-item text-muted">Yaklaşan randevunuz yok.</li> }
+                </ul>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header fw-semibold">Aşı hatırlatmaları</div>
+                <ul class="list-group list-group-flush">
+                    @foreach (var (hayvan, asi) in Model.YaklasanAsilar)
+                    {
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>@hayvan - @asi.AsiAdi</span>
+                            <span class="badge text-bg-@Gosterim.AsiDurumRengi(asi.Durum)">@asi.SonrakiDozTarihi?.ToString("dd.MM.yyyy"), @asi.Durum</span>
+                        </li>
+                    }
+                    @if (Model.YaklasanAsilar.Count == 0) { <li class="list-group-item text-muted">Yakın zamanda aşı yok.</li> }
+                </ul>
+            </div>
+        </div>
+    </div>
+}
+
+@foreach (var klinik in Model.Klinikler)
+{
+    <section class="mb-4">
+        <h2 class="h4">@klinik.Ad</h2>
+        <p class="text-muted">@klinik.Adres, @klinik.Telefon, Çalışma saatleri: @klinik.AcilisSaati.ToString("HH:mm")-@klinik.KapanisSaati.ToString("HH:mm")</p>
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3">
+            @foreach (var h in klinik.Hizmetler.OrderBy(h => h.Ad))
+            {
+                <div class="col">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body">
+                            <h3 class="h6 card-title">@h.Ad</h3>
+                            <p class="card-text small text-muted mb-2">@h.Aciklama</p>
+                            <span class="badge text-bg-light border">@h.SureDakika dk</span>
+                            <span class="badge text-bg-success">@h.Ucret.ToString("N2") ₺</span>
+                        </div>
+                        @if (User.IsInRole(Roller.Uye))
+                        {
+                            <div class="card-footer bg-transparent border-0 pt-0">
+                                <a asp-controller="Randevular" asp-action="Al" asp-route-hizmetId="@h.Id" class="btn btn-sm btn-outline-primary">Randevu al</a>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    </section>
+}
+
+<section>
+    <h2 class="h4">Veteriner Hekimlerimiz</h2>
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
+        @foreach (var v in Model.Veterinerler)
+        {
+            <div class="col">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h3 class="h6 mb-1">@v.AdSoyad</h3>
+                        <p class="small text-muted mb-2">@v.Unvan, @v.Klinik?.Ad</p>
+                        @foreach (var u in v.Uzmanliklar) { <span class="badge text-bg-info me-1">@u.Ad</span> }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</section>

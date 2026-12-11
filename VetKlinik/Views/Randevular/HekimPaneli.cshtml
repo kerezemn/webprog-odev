@@ -1,0 +1,74 @@
+@using VetKlinik.Dtos
+@{
+    ViewData["Title"] = "Hekim Paneli";
+    var bekleyenler = (List<RandevuDto>)ViewBag.Bekleyenler;
+    var bugun = (List<RandevuDto>)ViewBag.Bugun;
+    var yaklasan = (List<RandevuDto>)ViewBag.Yaklasan;
+    var notBekleyen = (List<RandevuDto>)ViewBag.NotBekleyen;
+    var donus = Url.Action("HekimPaneli");
+}
+<h1 class="h3 mb-4">Hekim Paneli <span class="text-muted fs-6">@DateTime.Today.ToString("dd MMMM yyyy dddd")</span></h1>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <h2 class="h5">Onay bekleyen talepler <span class="badge text-bg-warning">@bekleyenler.Count</span></h2>
+        @foreach (var r in bekleyenler)
+        {
+            <div class="card mb-2">
+                <div class="card-body py-2">
+                    <div class="d-flex justify-content-between">
+                        <a asp-action="Detay" asp-route-id="@r.Id" class="fw-semibold">@r.Baslangic.ToString("dd.MM.yyyy ddd HH:mm")</a>
+                        <span class="text-muted small">@r.SureDakika dk</span>
+                    </div>
+                    <div>@r.EvcilHayvanAdi - @r.HizmetAdi</div>
+                    @if (r.SahipNotu is not null) { <div class="small text-muted">"@r.SahipNotu"</div> }
+                    <div class="d-flex gap-2 mt-2">
+                        <form asp-action="Onayla" asp-route-id="@r.Id" asp-route-donus="@donus" method="post">
+                            <button class="btn btn-sm btn-success">Onayla</button>
+                        </form>
+                        <form asp-action="Reddet" asp-route-id="@r.Id" asp-route-donus="@donus" method="post" class="d-flex gap-1 flex-grow-1">
+                            <input name="redNedeni" class="form-control form-control-sm" placeholder="Red nedeni" required maxlength="300" />
+                            <button class="btn btn-sm btn-outline-danger">Reddet</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        }
+        @if (bekleyenler.Count == 0) { <p class="text-muted">Bekleyen talep yok.</p> }
+    </div>
+    <div class="col-lg-6">
+        <h2 class="h5">Bugünkü randevular</h2>
+        <ul class="list-group mb-4">
+            @foreach (var r in bugun)
+            {
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <span><strong>@r.Baslangic.ToString("HH:mm")</strong> @r.EvcilHayvanAdi - @r.HizmetAdi</span>
+                    <a asp-action="Detay" asp-route-id="@r.Id" class="btn btn-sm btn-outline-primary">
+                        @(r.Durum == nameof(RandevuDurumu.Tamamlandi) ? "Notu gör" : "Muayene notu gir")
+                    </a>
+                </li>
+            }
+            @if (bugun.Count == 0) { <li class="list-group-item text-muted">Bugün onaylı randevu yok.</li> }
+        </ul>
+
+        @if (notBekleyen.Count > 0)
+        {
+            <h2 class="h6 text-danger">Muayene notu girilmemiş geçmiş randevular</h2>
+            <ul class="list-group mb-4">
+                @foreach (var r in notBekleyen)
+                {
+                    <li class="list-group-item"><a asp-action="Detay" asp-route-id="@r.Id">@r.Baslangic.ToString("dd.MM HH:mm") - @r.EvcilHayvanAdi</a></li>
+                }
+            </ul>
+        }
+
+        <h2 class="h5">Yaklaşan onaylı randevular</h2>
+        <ul class="list-group">
+            @foreach (var r in yaklasan)
+            {
+                <li class="list-group-item"><a asp-action="Detay" asp-route-id="@r.Id">@r.Baslangic.ToString("dd.MM.yyyy ddd HH:mm")</a> - @r.EvcilHayvanAdi (@r.HizmetAdi)</li>
+            }
+            @if (yaklasan.Count == 0) { <li class="list-group-item text-muted">Yok.</li> }
+        </ul>
+    </div>
+</div>

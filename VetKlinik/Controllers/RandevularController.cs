@@ -26,7 +26,62 @@ public class RandevularController(
     public async Task<IActionResult> Detay(int id)
     {
         var randevu = await randevuServisi.GetirAsync(User, id);
-        return randevu is null ? NotFound() : View(randevu);
+        if (randevu is null)
+            return NotFound();
+        ViewBag.Yonetebilir = await randevuServisi.YonetebilirMiAsync(User, id);
+        return View(randevu);
+    }
+
+    [Authorize(Roles = Roller.Veteriner)]
+    public async Task<IActionResult> HekimPaneli()
+    {
+        var tumu = await randevuServisi.Erisilebilir(User)
+            .Where(r => r.Veteriner!.KullaniciId == User.Id())
+            .OrderBy(r => r.Baslangic)
+            .Select(RandevuServisi.DtoyaDonustur)
+            .ToListAsync();
+
+        ViewBag.Bekleyenler = tumu.Where(r => r.Durum == nameof(RandevuDurumu.Bekliyor) && r.Baslangic > DateTime.Now).ToList();
+        ViewBag.Bugun = tumu.Where(r => r.Baslangic.Date == DateTime.Today &&
+            r.Durum is nameof(RandevuDurumu.Onaylandi) or nameof(RandevuDurumu.Tamamlandi)).ToList();
+        ViewBag.Yaklasan = tumu.Where(r => r.Baslangic.Date > DateTime.Today && r.Durum == nameof(RandevuDurumu.Onaylandi)).Take(10).ToList();
+        ViewBag.NotBekleyen = tumu.Where(r => r.Durum == nameof(RandevuDurumu.Onaylandi) && r.Baslangic.Date < DateTime.Today).ToList();
+        return View();
+    }
+
+    [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = $"{Roller.Admin},{Roller.Veteriner}")]
+    public async Task<IActionResult> Onayla(int id, string? donus)
+    {
+        if (!await randevuServisi.YonetebilirMiAsync(User, id))
+            return NotFound();
+        return SonucaYonlendir(await randevuServisi.OnaylaAsync(User, id), "Randevu onaylandı.", id, donus);
+    }
+
+    [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = $"{Roller.Admin},{Roller.Veteriner}")]
+    public async Task<IActionResult> Reddet(int id, string? redNedeni, string? donus)
+    {
+        if (!await randevuServisi.YonetebilirMiAsync(User, id))
+            return NotFound();
+        return SonucaYonlendir(await randevuServisi.ReddetAsync(User, id, redNedeni), "Randevu reddedildi.", id, donus);
+    }
+
+    [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = $"{Roller.Admin},{Roller.Veteriner}")]
+    public async Task<IActionResult> Tamamla(int id, string? muayeneNotu)
+    {
+        if (!await randevuServisi.YonetebilirMiAsync(User, id))
+            return NotFound();
+        return SonucaYonlendir(await randevuServisi.TamamlaAsync(User, id, muayeneNotu), "Muayene notu kaydedildi, randevu tamamlandı.", id, null);
+    }
+
+    private IActionResult SonucaYonlendir(string? hata, string basariMesaji, int id, string? donus)
+    {
+        if (hata is null)
+            TempData["Mesaj"] = basariMesaji;
+        else
+            TempData["Hata"] = hata;
+        return !string.IsNullOrEmpty(donus) && Url.IsLocalUrl(donus)
+            ? LocalRedirect(donus)
+            : RedirectToAction(nameof(Detay), new { id });
     }
 
     [Authorize(Roles = $"{Roller.Uye},{Roller.Admin}")]
