@@ -35,12 +35,25 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.LoginPath = "/Hesap/Giris";
     options.LogoutPath = "/Hesap/Cikis";
     options.AccessDeniedPath = "/Hesap/ErisimEngellendi";
+    // api isteklerinde login sayfasina redirect etmesin, 401/403 donsun
+    options.Events.OnRedirectToLogin = ctx => ApiYaniti(ctx, StatusCodes.Status401Unauthorized);
+    options.Events.OnRedirectToAccessDenied = ctx => ApiYaniti(ctx, StatusCodes.Status403Forbidden);
+
+    static Task ApiYaniti(Microsoft.AspNetCore.Authentication.RedirectContext<Microsoft.AspNetCore.Authentication.Cookies.CookieAuthenticationOptions> ctx, int kod)
+    {
+        if (ctx.Request.Path.StartsWithSegments("/api") || ctx.Request.Path.StartsWithSegments("/mcp"))
+            ctx.Response.StatusCode = kod;
+        else
+            ctx.Response.Redirect(ctx.RedirectUri);
+        return Task.CompletedTask;
+    }
 });
 
 // servisler (mvc, api ve mcp ayni servisleri kullaniyor)
 builder.Services.AddScoped<EvcilHayvanServisi>();
 builder.Services.AddScoped<AsiServisi>();
 builder.Services.AddScoped<RandevuServisi>();
+builder.Services.AddScoped<KatalogServisi>();
 
 builder.Services.AddControllersWithViews(options =>
 {
@@ -51,6 +64,11 @@ builder.Services.AddControllersWithViews(options =>
     m.SetValueIsInvalidAccessor(deger => $"'{deger}' değeri geçerli değil.");
     m.SetValueMustBeANumberAccessor(alan => $"{alan} bir sayı olmalıdır.");
     m.SetMissingKeyOrValueAccessor(() => "Bu alan zorunludur.");
+})
+.AddJsonOptions(o =>
+{
+    // json'da turkce karakterler escape edilmesin
+    o.JsonSerializerOptions.Encoder = JavaScriptEncoder.Create(UnicodeRanges.All);
 });
 
 // html'de turkce karakterler &#x131; seklinde cikiyordu
