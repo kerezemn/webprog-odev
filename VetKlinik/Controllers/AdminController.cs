@@ -25,4 +25,6 @@ public class AdminController(AppDbContext db) : Controller
         };
         return View(model);
     }
+
+    public IActionResult Rapor() => View();
 }

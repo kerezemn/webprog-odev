@@ -6,6 +6,8 @@
                 @User.Identity.Name
             </a>
             <ul class="dropdown-menu dropdown-menu-end">
+                <li><a class="dropdown-item" asp-controller="Hesap" asp-action="Profil">Profil ve API Anahtarı</a></li>
+                <li><hr class="dropdown-divider" /></li>
                 <li>
                     <form asp-controller="Hesap" asp-action="Cikis" method="post">
                         <button type="submit" class="dropdown-item">Çıkış Yap</button>

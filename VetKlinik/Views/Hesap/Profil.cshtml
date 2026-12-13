@@ -1,0 +1,59 @@
+@model ApplicationUser
+@{
+    ViewData["Title"] = "Profil";
+    var roller = (IList<string>)ViewBag.Roller;
+    var yeniAnahtar = TempData["YeniAnahtar"] as string;
+    var adres = $"{Context.Request.Scheme}://{Context.Request.Host}";
+}
+<h1 class="h3 mb-3">Profil</h1>
+<dl class="row">
+    <dt class="col-sm-3">Ad Soyad</dt><dd class="col-sm-9">@Model.AdSoyad</dd>
+    <dt class="col-sm-3">E-posta</dt><dd class="col-sm-9">@Model.Email</dd>
+    <dt class="col-sm-3">Rol</dt><dd class="col-sm-9">@string.Join(", ", roller)</dd>
+</dl>
+
+<div class="card">
+    <div class="card-body">
+        <h2 class="h5">API anahtarı (REST API ve MCP için)</h2>
+        <p class="text-muted small mb-2">
+            Bu anahtar ile REST API'ye ve yapay zekâ asistanınızdan (Claude Desktop, VS Code, MCP Inspector) MCP sunucusuna
+            bağlanabilirsiniz. Asistan yalnızca <strong>sizin</strong> verilerinize erişir.
+        </p>
+
+        @if (yeniAnahtar is not null)
+        {
+            <div class="alert alert-success">
+                <div class="fw-semibold mb-1">Yeni anahtarınız (yalnızca şimdi gösterilir, kopyalayıp saklayın):</div>
+                <div class="input-group">
+                    <input id="anahtar" class="form-control font-monospace" readonly value="@yeniAnahtar" />
+                    <button class="btn btn-outline-secondary" type="button" id="kopyala">Kopyala</button>
+                </div>
+            </div>
+        }
+
+        <p>Durum: @(Model.ApiTokenHash is null ? "Anahtar yok" : "Aktif anahtar var")</p>
+        <div class="d-flex gap-2 mb-3">
+            <form asp-action="AnahtarOlustur" method="post">
+                <button type="submit" class="btn btn-primary">@(Model.ApiTokenHash is null ? "Anahtar oluştur" : "Yeni anahtar oluştur (eskisi geçersiz olur)")</button>
+            </form>
+            @if (Model.ApiTokenHash is not null)
+            {
+                <form asp-action="AnahtarSil" method="post">
+                    <button type="submit" class="btn btn-outline-danger">Anahtarı iptal et</button>
+                </form>
+            }
+        </div>
+
+        <h3 class="h6">Örnek kullanım</h3>
+        <pre class="bg-light p-2 small mb-0"><code>curl -H "Authorization: Bearer vk_..." @adres/api/evcilhayvanlar</code></pre>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $('#kopyala').on('click', function () {
+            navigator.clipboard.writeText($('#anahtar').val());
+            $(this).text('Kopyalandı');
+        });
+    </script>
+}

@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using VetKlinik.Auth;
 using VetKlinik.Data;
 using VetKlinik.Models;
 using VetKlinik.ViewModels;
@@ -74,4 +75,39 @@ public class HesapController(
 
     [AllowAnonymous]
     public IActionResult ErisimEngellendi() => View();
+
+    [Authorize]
+    public async Task<IActionResult> Profil()
+    {
+        var kullanici = await userManager.GetUserAsync(User);
+        if (kullanici is null)
+            return NotFound();
+        ViewBag.Roller = await userManager.GetRolesAsync(kullanici);
+        return View(kullanici);
+    }
+
+    [HttpPost, Authorize, ValidateAntiForgeryToken]
+    public async Task<IActionResult> AnahtarOlustur()
+    {
+        var kullanici = await userManager.GetUserAsync(User);
+        if (kullanici is null)
+            return NotFound();
+        var (anahtar, ozet) = ApiTokenHandler.YeniAnahtar();
+        kullanici.ApiTokenHash = ozet;
+        await userManager.UpdateAsync(kullanici);
+        TempData["YeniAnahtar"] = anahtar;
+        return RedirectToAction(nameof(Profil));
+    }
+
+    [HttpPost, Authorize, ValidateAntiForgeryToken]
+    public async Task<IActionResult> AnahtarSil()
+    {
+        var kullanici = await userManager.GetUserAsync(User);
+        if (kullanici is null)
+            return NotFound();
+        kullanici.ApiTokenHash = null;
+        await userManager.UpdateAsync(kullanici);
+        TempData["Mesaj"] = "API anahtarı iptal edildi.";
+        return RedirectToAction(nameof(Profil));
+    }
 }

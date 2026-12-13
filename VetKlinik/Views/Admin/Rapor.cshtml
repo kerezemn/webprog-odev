@@ -1,0 +1,65 @@
+@{ ViewData["Title"] = "Hizmet Raporu"; }
+<h1 class="h3 mb-1">Hizmet Bazlı Randevu ve Ciro Raporu</h1>
+<p class="text-muted small">Veriler <code>GET /api/raporlar/hizmetler</code> REST API ucundan alınır. Ciro yalnızca tamamlanan randevulardan hesaplanır.</p>
+
+<form id="raporFormu" class="row g-2 align-items-end mb-3">
+    <div class="col-auto">
+        <label class="form-label small mb-0" for="baslangic">Başlangıç</label>
+        <input type="date" id="baslangic" class="form-control" value="@DateTime.Today.AddMonths(-3).ToString("yyyy-MM-dd")" required />
+    </div>
+    <div class="col-auto">
+        <label class="form-label small mb-0" for="bitis">Bitiş</label>
+        <input type="date" id="bitis" class="form-control" value="@DateTime.Today.AddMonths(1).ToString("yyyy-MM-dd")" required />
+    </div>
+    <div class="col-auto"><button type="submit" class="btn btn-primary">Getir</button></div>
+</form>
+
+<div id="raporHata" class="alert alert-danger d-none"></div>
+<div class="row g-3 mb-3">
+    <div class="col-sm-6 col-lg-3"><div class="card text-center"><div class="card-body">
+        <div class="fs-3 fw-bold" id="toplamRandevu">-</div><div class="text-muted small">Toplam randevu</div></div></div></div>
+    <div class="col-sm-6 col-lg-3"><div class="card text-center"><div class="card-body">
+        <div class="fs-3 fw-bold text-success" id="toplamCiro">-</div><div class="text-muted small">Toplam ciro</div></div></div></div>
+</div>
+<table class="table align-middle">
+    <thead><tr><th>Hizmet</th><th class="text-end">Randevu</th><th class="text-end">Tamamlanan</th><th class="text-end">Bekleyen</th>
+        <th class="text-end">Onaylı</th><th class="text-end">Red/İptal</th><th class="text-end">Ciro</th><th style="width:25%"></th></tr></thead>
+    <tbody id="raporSatirlari"></tbody>
+</table>
+
+@section Scripts {
+<script>
+    $(function () {
+        var para = new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY' });
+        function getir() {
+            $('#raporHata').addClass('d-none');
+            $.getJSON('/api/raporlar/hizmetler', { baslangic: $('#baslangic').val(), bitis: $('#bitis').val() })
+                .done(function (r) {
+                    $('#toplamRandevu').text(r.toplamRandevu);
+                    $('#toplamCiro').text(para.format(r.toplamCiro));
+                    var enBuyuk = Math.max.apply(null, r.hizmetler.map(function (h) { return h.toplamRandevu; }).concat([1]));
+                    var $govde = $('#raporSatirlari').empty();
+                    $.each(r.hizmetler, function (_, h) {
+                        $('<tr>').append(
+                            $('<td>').text(h.hizmetAdi),
+                            $('<td class="text-end">').text(h.toplamRandevu),
+                            $('<td class="text-end">').text(h.tamamlanan),
+                            $('<td class="text-end">').text(h.bekleyen),
+                            $('<td class="text-end">').text(h.onaylanan),
+                            $('<td class="text-end">').text(h.reddedilenVeyaIptal),
+                            $('<td class="text-end">').text(para.format(h.ciro)),
+                            $('<td>').append($('<div class="progress" role="progressbar">').append(
+                                $('<div class="progress-bar">').css('width', (h.toplamRandevu / enBuyuk * 100) + '%')))
+                        ).appendTo($govde);
+                    });
+                    if (r.hizmetler.length === 0) $govde.append('<tr><td colspan="8" class="text-muted">Bu aralıkta randevu yok.</td></tr>');
+                })
+                .fail(function (x) {
+                    $('#raporHata').removeClass('d-none').text((x.responseJSON && x.responseJSON.title) || 'Rapor alınamadı.');
+                });
+        }
+        $('#raporFormu').on('submit', function (e) { e.preventDefault(); getir(); });
+        getir();
+    });
+</script>
+}

@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.Extensions.WebEncoders;
 using Microsoft.EntityFrameworkCore;
+using VetKlinik.Auth;
 using VetKlinik.Data;
 using VetKlinik.Models;
 using VetKlinik.Services;
@@ -48,6 +49,24 @@ builder.Services.ConfigureApplicationCookie(options =>
         return Task.CompletedTask;
     }
 });
+
+// Bearer header varsa api key ile, yoksa cookie ile giris
+const string AuthSema = "CookieVeyaToken";
+builder.Services.AddAuthentication(options =>
+    {
+        options.DefaultScheme = AuthSema;
+        options.DefaultAuthenticateScheme = AuthSema;
+        options.DefaultChallengeScheme = AuthSema;
+        options.DefaultForbidScheme = AuthSema;
+    })
+    .AddPolicyScheme(AuthSema, "Çerez veya API anahtarı", options =>
+    {
+        options.ForwardDefaultSelector = ctx =>
+            ctx.Request.Headers.Authorization.ToString().StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase)
+                ? ApiTokenHandler.SemaAdi
+                : IdentityConstants.ApplicationScheme;
+    })
+    .AddScheme<Microsoft.AspNetCore.Authentication.AuthenticationSchemeOptions, ApiTokenHandler>(ApiTokenHandler.SemaAdi, null);
 
 // servisler (mvc, api ve mcp ayni servisleri kullaniyor)
 builder.Services.AddScoped<EvcilHayvanServisi>();
