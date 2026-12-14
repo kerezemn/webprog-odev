@@ -7,6 +7,7 @@ using Microsoft.Extensions.WebEncoders;
 using Microsoft.EntityFrameworkCore;
 using VetKlinik.Auth;
 using VetKlinik.Data;
+using VetKlinik.Mcp;
 using VetKlinik.Models;
 using VetKlinik.Services;
 
@@ -73,6 +74,17 @@ builder.Services.AddScoped<EvcilHayvanServisi>();
 builder.Services.AddScoped<AsiServisi>();
 builder.Services.AddScoped<RandevuServisi>();
 builder.Services.AddScoped<KatalogServisi>();
+builder.Services.AddHttpContextAccessor();
+
+// MCP server
+builder.Services.AddMcpServer(options =>
+    {
+        options.ServerInfo = new() { Name = "VetKlinik", Version = "1.0.0" };
+        options.ServerInstructions = "Veteriner kliniği asistanı. Kullanıcının evcil hayvanları, aşı takvimi, " +
+            "hizmetler, uygun randevu saatleri ve randevu oluşturma araçları. Tarihler yyyy-MM-dd, saatler HH:mm.";
+    })
+    .WithHttpTransport(options => options.Stateless = true)
+    .WithTools<VetKlinikAraclari>();
 
 builder.Services.AddControllersWithViews(options =>
 {
@@ -131,6 +143,13 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
+
+// mcp'ye sadece api key ile girilebilsin
+app.MapMcp("/mcp")
+    .RequireAuthorization(new Microsoft.AspNetCore.Authorization.AuthorizeAttribute
+    {
+        AuthenticationSchemes = ApiTokenHandler.SemaAdi
+    });
 
 app.MapControllerRoute(
     name: "default",
