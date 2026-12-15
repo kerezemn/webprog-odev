@@ -21,3 +21,9 @@ html { font-size: 15px; }
 .input-validation-error { border-color: var(--bs-danger); }
 .vk-kart-ikon { font-size: 2rem; }
 .vk-hayvan-foto { height: 160px; object-fit: cover; }
+
+.btn-outline-primary { --bs-btn-color: var(--vk-ana); --bs-btn-border-color: var(--vk-ana);
+  --bs-btn-hover-bg: var(--vk-ana); --bs-btn-hover-border-color: var(--vk-ana);
+  --bs-btn-active-bg: var(--vk-koyu); --bs-btn-active-border-color: var(--vk-koyu); }
+.progress-bar { background-color: var(--vk-ana); }
+a { color: var(--vk-koyu); }
